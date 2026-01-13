@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Love Space</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff6b81">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.jpg">
+    <link rel="icon" href="icon.jpg" type="image/jpeg">
+    
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="bg-hearts" id="bgHearts"></div>
+
+    <div class="login-overlay" id="loginScreen">
+        <div class="login-icon">💞</div>
+        <h1 style="color: var(--primary-dark); margin: 0; font-size: 2.2rem;">Love Space</h1>
+        <p style="color: #888; margin-bottom: 30px;">Thế giới riêng của chúng mình</p>
+        
+        <div class="login-input-wrapper">
+            <input type="text" id="username" class="login-input" placeholder="Tên tài khoản (VanGiang / KhanhHuyen)">
+        </div>
+        
+        <div class="login-input-wrapper">
+            <input type="password" id="password" class="login-input" placeholder="Mật khẩu bí mật">
+            <i class="fas fa-eye toggle-password" onclick="togglePassword(this)"></i>
+        </div>
+        
+        <p id="loginError" style="color: #ff4757; font-weight:bold; font-size: 0.9rem; display: none; margin-bottom: 15px;"><i class="fas fa-exclamation-circle"></i> Sai thông tin rồi bbi ơi!</p>
+        <button class="btn-primary" onclick="handleLogin()" style="width: 100%; padding: 18px; font-size: 1.1rem; box-shadow: 0 10px 30px rgba(255, 71, 87, 0.3);">Vào ngay ❤️</button>
+    </div>
+
+    <div class="app-container">
+        
+        <div id="tab-home" class="tab-content active">
+            <div class="card" style="text-align: center; margin-top: 20px; padding: 40px 20px;">
+                <div style="font-size: 4rem; margin-bottom: 10px; animation: beat 1.2s infinite;">❤️</div>
+                <div style="color: #666; letter-spacing: 1px;">CHÚNG MÌNH ĐÃ YÊU NHAU</div>
+                <div class="counter-box" id="daysCount">...</div>
+                <div id="startDateDisplay" style="color: #999; font-size: 0.9rem;">Từ ngày: ...</div>
+            </div>
+            
+            <div class="card">
+                <h3 style="margin-top:0; text-align:center; color: var(--primary-dark);">Hôm nay em thế nào?</h3>
+                <div style="display: flex; justify-content: space-around; font-size: 2.2rem; margin-top: 20px;">
+                    <div onclick="selectMood('Vui 😄')" style="text-align:center; opacity:0.8; transition:0.2s; cursor:pointer;" onmousedown="this.style.transform='scale(0.9)'" onmouseup="this.style.transform='scale(1)'">😄<div style="font-size:0.8rem; margin-top:5px; color:#555;">Vui</div></div>
+                    <div onclick="selectMood('Buồn 😢')" style="text-align:center; opacity:0.8; transition:0.2s; cursor:pointer;" onmousedown="this.style.transform='scale(0.9)'" onmouseup="this.style.transform='scale(1)'">😢<div style="font-size:0.8rem; margin-top:5px; color:#555;">Buồn</div></div>
+                    <div onclick="selectMood('Mệt 😴')" style="text-align:center; opacity:0.8; transition:0.2s; cursor:pointer;" onmousedown="this.style.transform='scale(0.9)'" onmouseup="this.style.transform='scale(1)'">😴<div style="font-size:0.8rem; margin-top:5px; color:#555;">Mệt</div></div>
+                    <div onclick="selectMood('Yêu 🥰')" style="text-align:center; opacity:0.8; transition:0.2s; cursor:pointer;" onmousedown="this.style.transform='scale(0.9)'" onmouseup="this.style.transform='scale(1)'">🥰<div style="font-size:0.8rem; margin-top:5px; color:#555;">Yêu</div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0"><i class="fas fa-calendar-day" style="color: #ffa502"></i> Sự kiện sắp tới</h3>
+                <div id="eventList" style="font-size: 0.9rem;"></div>
+                <button onclick="document.getElementById('eventModal').style.display='flex'" style="margin-top:15px; border:none; background:#f1f2f6; padding:12px; border-radius:12px; width:100%; color: var(--primary); font-weight:bold;"><i class="fas fa-plus"></i> Thêm sự kiện</button>
+            </div>
+            
+            <div class="card">
+                <h3 style="margin-top:0"><i class="fas fa-fire" style="color: #ff6b81"></i> Giữ lửa yêu thương</h3>
+                <button id="btnCheckin" class="btn-primary" onclick="doCheckIn()">Điểm danh ngay 🔥</button>
+                <div style="text-align:center; margin-top:10px; color:#777;">Streak hiện tại: <b id="streakNum" style="color:var(--primary); font-size:1.2rem;">0</b> ngày</div>
+            </div>
+        </div>
+
+        <div id="tab-memories" class="tab-content">
+            <h2 style="color: var(--primary-dark); margin-bottom: 20px;">Nhật ký tình yêu 📒</h2>
+            <div id="memoryList"></div>
+            <div style="height: 80px;"></div>
+            <button onclick="document.getElementById('memoryModal').style.display='flex'" 
+                style="position: fixed; bottom: 100px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: var(--primary); color: white; border: none; font-size: 1.5rem; box-shadow: 0 10px 25px rgba(255, 71, 87, 0.5); z-index: 50; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-pen"></i>
+            </button>
+        </div>
+        
+        <div id="tab-store" class="tab-content">
+            <div class="card" style="background: linear-gradient(135deg, #fff 0%, #f9f9f9 100%);">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <div id="storeAvatar" style="width:65px; height:65px; border-radius:50%; background-size:cover; border:3px solid var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.1);"></div>
+                    <div style="flex:1;">
+                        <h3 style="margin:0; color:var(--text-main); font-size:1.1rem;" id="storeRank">Level 1: Mới Yêu</h3>
+                        <div class="level-bar-container">
+                            <div id="storeProgressBar" class="level-bar"></div>
+                        </div>
+                        <div style="margin-top:8px; font-size:0.95rem; display:flex; justify-content:space-between; align-items:center;">
+                            <span>Điểm tích lũy:</span>
+                            <b style="color:#ff4757; font-size:1.1rem;" id="storePoints">0 ❤️</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="color:var(--primary-dark); margin:25px 0 15px; display:flex; align-items:center; gap:8px;"><i class="fas fa-clipboard-list"></i> Nhiệm vụ hôm nay</h3>
+            <div class="card" id="missionList" style="padding:0; overflow:hidden;"></div>
+
+            <h3 style="color:var(--primary-dark); margin:25px 0 15px; display:flex; align-items:center; gap:8px;"><i class="fas fa-gift"></i> Cửa hàng Voucher</h3>
+            <div class="voucher-grid" id="voucherList"></div>
+            
+            <div style="height: 80px;"></div>
+        </div>
+
+        <div id="tab-chat" class="tab-content">
+            <div class="chat-header">
+                <button onclick="exitChatMode()" style="border:none; background:none; font-size:1.5rem; color:var(--primary); padding: 5px;"><i class="fas fa-chevron-left"></i></button>
+                <div style="display:flex; align-items:center; gap:12px; flex:1;">
+                    <div id="chatHeaderAvatar" class="chat-user-avatar"></div> 
+                    <div>
+                        <div id="chatHeaderName" style="font-weight: 700; color: #2f3542;">Người ấy ❤️</div>
+                        <div id="chatHeaderStatus" style="font-size:0.75rem; color:#ccc; display:flex; align-items:center; gap:4px;">
+                            <i class="fas fa-circle" style="font-size:6px;"></i> Ngoại tuyến
+                        </div>
+                    </div>
+                </div>
+                <i class="fas fa-phone" style="color: var(--primary); font-size: 1.3rem; padding: 10px; background: #fff0f3; border-radius: 50%;"></i>
+            </div>
+
+            <div class="chat-list" id="messageList"></div>
+            
+            <div id="typingIndicator" class="typing-indicator">
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            </div>
+
+            <div id="plusMenu" class="plus-menu">
+                <button class="menu-item" onclick="openRPSModal()">
+                    <div class="menu-icon" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);">✌️</div><span>Oẳn tù xì</span>
+                </button>
+                <button class="menu-item" onclick="handleFood()">
+                    <div class="menu-icon" style="background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);">🍜</div><span>Ăn gì?</span>
+                </button>
+                <button class="menu-item" onclick="handleDice()">
+                    <div class="menu-icon" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);">🎲</div><span>Xúc xắc</span>
+                </button>
+                <button class="menu-item" onclick="document.getElementById('imgInput').click()">
+                    <div class="menu-icon" style="background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);">📷</div><span>Gửi ảnh</span>
+                </button>
+            </div>
+            <input type="file" id="imgInput" accept="image/*" style="display: none;" onchange="handleImage(this)">
+
+            <div class="chat-input-bar">
+                <i class="fas fa-plus-circle" onclick="togglePlusMenu()" style="color: var(--primary); font-size: 1.8rem; cursor: pointer; padding: 5px;"></i>
+                <input type="text" id="msgInput" class="chat-input" placeholder="Nhắn tin..." onkeypress="if(event.key==='Enter') sendMessage()" oninput="handleTyping()">
+                <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <div id="tab-settings" class="tab-content">
+            <h2 style="color: var(--primary-dark)">Cài đặt</h2>
+            
+            <div class="card">
+                <div class="setting-row">
+                    <span style="font-weight: 600;"><i class="fas fa-bell" style="color: #ffa502; margin-right: 10px;"></i> Thông báo</span>
+                    <label class="switch">
+                        <input type="checkbox" id="notifToggle" onchange="togglePush()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0;">Ngày bắt đầu yêu</h3>
+                <input type="date" id="settingStartDate" class="login-input" style="text-align: left;">
+                <button class="btn-primary" onclick="saveSettings()" style="margin-top:15px">Lưu thay đổi</button>
+            </div>
+            <button onclick="logout()" style="width: 100%; padding: 18px; color: #ff4757; background: white; border: 2px solid #ff4757; border-radius: 18px; font-weight:bold; font-size: 1rem;">Đăng xuất</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('home', this)"><i class="fas fa-heart"></i></div>
+        <div class="nav-item" onclick="switchTab('memories', this)"><i class="fas fa-book-open"></i></div>
+        <div class="nav-item" onclick="switchTab('chat', this)">
+            <i class="fas fa-comments"></i>
+            <span class="notification-badge" id="chat-badge">0</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('store', this)"><i class="fas fa-shopping-bag"></i></div>
+        <div class="nav-item" onclick="switchTab('settings', this)"><i class="fas fa-cog"></i></div>
+    </div>
+
+    <div class="image-viewer" id="imgViewer" onclick="this.style.display='none'">
+        <div class="close-img"><i class="fas fa-times"></i></div>
+        <img id="imgViewerContent" src="">
+    </div>
+
+    <div class="modal-overlay" id="eventModal">
+        <div class="modal-content">
+            <h3>Thêm sự kiện</h3>
+            <input id="evtName" class="login-input" placeholder="Tên sự kiện" style="margin-bottom:10px">
+            <input id="evtDate" type="date" class="login-input" style="margin-bottom:10px">
+            <div style="display:flex; gap:10px">
+                <button onclick="document.getElementById('eventModal').style.display='none'" style="flex:1; padding:10px; border-radius:10px; border:none; background:#f1f2f6;">Hủy</button>
+                <button class="btn-primary" onclick="saveEvent()" style="flex:1; padding:10px;">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="rpsModal">
+        <div class="modal-content" style="text-align: center;">
+            <h2 style="color: var(--primary-dark); margin-bottom: 15px;">Ra đòn đi! 👊✋✌️</h2>
+            <p style="color: #666; margin-bottom: 20px;">Chọn đi, người kia sẽ không biết đâu 🤫</p>
+            <div class="rps-options">
+                <button class="rps-btn" onclick="submitRPS('rock')">👊</button>
+                <button class="rps-btn" onclick="submitRPS('paper')">✋</button>
+                <button class="rps-btn" onclick="submitRPS('scissors')">✌️</button>
+            </div>
+            <button onclick="document.getElementById('rpsModal').style.display='none'" style="margin-top:20px; padding:10px; background:none; border:none; color:#777; font-weight: bold;">Hủy</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="memoryModal">
+        <div class="modal-content">
+            <h3>Thêm kỷ niệm</h3>
+            <input id="memTitle" class="login-input" placeholder="Tiêu đề" style="margin-bottom:10px">
+            <input id="memDate" type="date" class="login-input" style="margin-bottom:10px">
+            <textarea id="memContent" class="login-input" style="height:100px; text-align:left; margin-bottom:10px" placeholder="Kể lại chút gì đó..."></textarea>
+            <div style="display:flex; gap:10px">
+                <button onclick="document.getElementById('memoryModal').style.display='none'" style="flex:1; padding:10px; border-radius:10px; border:none; background:#f1f2f6;">Hủy</button>
+                <button class="btn-primary" onclick="saveMemory()" style="flex:1; padding:10px;">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="opt-overlay" id="optOverlay" onclick="closeOptModal()"></div>
+    <div class="options-modal" id="optModal" style="display:flex; flex-direction:column; gap:10px;">
+        <button onclick="triggerEdit()" style="padding:15px; border-radius:12px; border:none; background:#f1f2f6; font-weight:bold; font-size:1rem;">✏️ Sửa tin nhắn</button>
+        <button onclick="triggerDelete()" style="padding:15px; border-radius:12px; border:none; background:#ffeaa7; color:#ff4757; font-weight:bold; font-size:1rem;">🗑️ Thu hồi</button>
+        <button onclick="closeOptModal()" style="padding:15px; border-radius:12px; border:none; background:#eee; font-weight:bold; font-size:1rem;">Hủy</button>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
